@@ -47,7 +47,19 @@ class _SpectrogramPainterWidgetState extends State<SpectrogramPainterWidget> {
       widget.spectrogram,
       widget.colorMap,
     );
-    if (mounted) setState(() => _image = img);
+    if (!mounted) {
+      img.dispose();
+      return;
+    }
+    final old = _image;
+    setState(() => _image = img);
+    old?.dispose();
+  }
+
+  @override
+  void dispose() {
+    _image?.dispose();
+    super.dispose();
   }
 
   @override
