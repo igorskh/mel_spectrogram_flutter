@@ -26,6 +26,21 @@ class MockMelSpectrogramFlutterPlatform
   }
   
   @override
+  Future<AudioAnalysis> analyzeFile({
+    required String filePath,
+    required int sampleRate,
+    required int frameSize,
+    required int hopSize,
+    required int numBands,
+    required int peaksCount,
+    int? minFreq,
+    int? maxFreq,
+    double? power,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
   Future<List<String>> listCaptureDevices() {
     throw UnimplementedError();
   }

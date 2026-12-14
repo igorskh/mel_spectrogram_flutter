@@ -54,7 +54,9 @@ public class MelSpectrogramFlutterPlugin: NSObject, FlutterPlugin {
           return
       }
 
-      result(MelSpectrogramBridge.decodeFile(path, sampleRate: Double(sampleRate)))
+      // Sent as Float32List instead of one boxed number per sample.
+      result(FlutterStandardTypedData(
+        float32: MelSpectrogramBridge.decodeFile(path, sampleRate: Double(sampleRate))))
     case "decodeFileAndComputeMelSpectrogram":
             guard let args = call.arguments as? [String: Any],
                   let path = args["filePath"] as? String,
@@ -79,6 +81,34 @@ public class MelSpectrogramFlutterPlugin: NSObject, FlutterPlugin {
               minFreq: Double(minFreq), 
               maxFreq: Double(maxFreq), 
               power: power))
+    case "analyzeFile":
+      guard let args = call.arguments as? [String: Any],
+            let path = args["filePath"] as? String,
+            let sampleRate = args["sampleRate"] as? Int,
+            let frameSize = args["frameSize"] as? Int,
+            let hopSize = args["hopSize"] as? Int,
+            let numBands = args["numBands"] as? Int,
+            let peaksCount = args["peaksCount"] as? Int else {
+          result(FlutterError(code: "INVALID_ARGUMENT", message: "Missing required parameters", details: nil))
+          return
+      }
+
+      guard let analysis = MelSpectrogramBridge.analyzeFile(
+        path,
+        sampleRate: Double(sampleRate),
+        frameSize: UInt(frameSize),
+        hopSize: UInt(hopSize),
+        numBands: UInt(numBands),
+        minFreq: Double(args["minFreq"] as? Int ?? 0),
+        maxFreq: Double(args["maxFreq"] as? Int ?? sampleRate / 2),
+        power: args["power"] as? Double ?? 2.0,
+        peaksCount: UInt(peaksCount)) else {
+          result(FlutterError(code: "DECODE_ERROR", message: "Failed to decode file: \(path)", details: nil))
+          return
+      }
+
+      // Sent as Float32List instead of one boxed number per value.
+      result(analysis.mapValues { FlutterStandardTypedData(float32: $0) })
     case "listCaptureDevices":
       result(MelSpectrogramBridge.listCaptureDevices())
     default:
