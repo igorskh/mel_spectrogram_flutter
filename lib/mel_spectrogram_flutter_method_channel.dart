@@ -32,7 +32,8 @@ class MethodChannelMelSpectrogramFlutter extends MelSpectrogramFlutterPlatform {
     double? power,
   }) async {
     final arguments = {
-      'audioSamples': (Platform.isAndroid)
+      // Android and iOS read a float32 buffer.
+      'audioSamples': (Platform.isAndroid || Platform.isIOS)
           ? Float32List.fromList(audioSamples)
           : audioSamples,
       'sampleRate': sampleRate,

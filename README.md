@@ -255,3 +255,47 @@ Integration tests are implemented in `example/`.
 ```bash
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/plugin_integration_test.dart
 ```
+
+## Performance
+
+> **These are not device benchmarks.** They come from a debug build on the iOS
+> Simulator, so use them only to compare the steps with each other. Speed on a
+> physical device will differ.
+
+Measured on 2026-12-14 on an iPhone 17 Simulator (iOS 27.0) on an Apple M5 Pro,
+with `sampleRate: 44100`, `frameSize: 2048`, `hopSize: 256` and `numBands: 50`.
+
+### Processing time
+
+Median of 5 runs after one warm-up run.
+
+| Step | MP3, 44.1 kHz, 5 s | WAV, 96 kHz, 29 s |
+| --- | --- | --- |
+| `decodeFile` | 19 ms | 100 ms |
+| `computeMelSpectrogram` | 21 ms | 103 ms |
+| `decodeFileAndComputeMelSpectrogram` | 37 ms | 198 ms |
+| `analyzeFile` (1000 peaks) | 32 ms | 169 ms |
+| Spectrogram image for the widgets | 2.3 ms | 9.6 ms |
+
+### `MelSonogramScrollablePlot` rendering
+
+Using the 29 s WAV file on a 60 Hz display.
+
+| | Playback | Scrolling |
+| --- | --- | --- |
+| Average frame rate | 60 FPS | 60 FPS |
+| Dropped frames | 0 | 0 |
+| Frame build time, average / 99th percentile | 1.2 / 1.9 ms | 0.9 / 2.2 ms |
+| Frame raster time, average / 99th percentile | 3.8 / 4.5 ms | 2.5 / 5.3 ms |
+
+### Run the benchmarks
+
+Run this from `example/` with a physical device connected, because profile mode
+gives representative numbers:
+
+```bash
+flutter drive --profile --driver=test_driver/integration_test.dart --target=integration_test/performance_test.dart
+```
+
+The results are printed and saved to
+`build/integration_response_data.json`.

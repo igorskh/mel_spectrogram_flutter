@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -94,9 +95,11 @@ class _MelSonogramScrollablePlotState extends State<MelSonogramScrollablePlot> {
   double? _lastPlotWidth;
   bool _isDragging = false;
   bool _hasActiveSeekGesture = false;
+  Timer? _tapTimer;
 
   @override
   void dispose() {
+    _tapTimer?.cancel();
     _scrollController.dispose();
     super.dispose();
   }
@@ -146,7 +149,8 @@ class _MelSonogramScrollablePlotState extends State<MelSonogramScrollablePlot> {
     required double viewportWidth,
     required double plotWidth,
   }) {
-    Future.delayed(Duration(milliseconds: widget.tapDebounceMillis), () {
+    _tapTimer?.cancel();
+    _tapTimer = Timer(Duration(milliseconds: widget.tapDebounceMillis), () {
       if (_hasActiveSeekGesture) {
         return;
       }
