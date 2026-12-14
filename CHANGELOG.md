@@ -1,3 +1,8 @@
+## 0.0.9
+* Performance: Spectrogram image is built in a background isolate
+* Feature: Image width capped at 8192px via max-pooling along the time axis
+* Bugfix: Dispose replaced and unmounted spectrogram images (memory leak)
+
 ## 0.0.8
 * Feature: Time and frequency axis ticks on scrollable sonogram
 
