@@ -1,3 +1,8 @@
+## 0.0.11
+* Bugfix: `computeMelSpectrogram` failed on iOS
+* Bugfix: a pending tap is cancelled when the sonogram is disposed, and repeated taps within `tapDebounceMillis` fire `onTapped` once
+* Added performance benchmarks to the example app
+
 ## 0.0.10
 * Feature: `analyzeFile` returns samples and spectrogram from a single decode
 * Performance: `decodeFile` and analysis results use typed arrays
