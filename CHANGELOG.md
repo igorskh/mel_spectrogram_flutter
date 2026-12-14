@@ -1,3 +1,7 @@
+## 0.0.10
+* Feature: `analyzeFile` returns samples and spectrogram from a single decode
+* Performance: `decodeFile` and analysis results use typed arrays
+
 ## 0.0.9
 * Performance: Spectrogram image is built in a background isolate
 * Feature: Image width capped at 8192px via max-pooling along the time axis
