@@ -23,13 +23,17 @@ public class MelSpectrogramFlutterPlugin: NSObject, FlutterPlugin {
       result("iOS " + UIDevice.current.systemVersion)
     case "computeMelSpectrogram":
             guard let args = call.arguments as? [String: Any],
-                  let audioSamples = args["audioSamples"] as? [Float],
+                  let samplesData = args["audioSamples"] as? FlutterStandardTypedData,
+                  samplesData.type == .float32,
                   let sampleRate = args["sampleRate"] as? Int,
                   let frameSize = args["frameSize"] as? Int,
                   let hopSize = args["hopSize"] as? Int,
                   let numBands = args["numBands"] as? Int else {
                 result(FlutterError(code: "INVALID_ARGUMENT", message: "Missing required parameters", details: nil))
                 return
+            }
+            let audioSamples = samplesData.data.withUnsafeBytes {
+                Array($0.bindMemory(to: Float.self))
             }
             // read optional arguments
             let minFreq = args["minFreq"] as? Int ?? 0
