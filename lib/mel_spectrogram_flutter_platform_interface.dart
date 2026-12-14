@@ -1,5 +1,6 @@
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
+import 'audio_analysis.dart';
 import 'mel_spectrogram_flutter_method_channel.dart';
 
 abstract class MelSpectrogramFlutterPlatform extends PlatformInterface {
@@ -62,6 +63,20 @@ abstract class MelSpectrogramFlutterPlatform extends PlatformInterface {
     throw UnimplementedError(
       'readAndComputeMelSpectrogram() has not been implemented.',
     );
+  }
+
+  Future<AudioAnalysis> analyzeFile({
+    required String filePath,
+    required int sampleRate,
+    required int frameSize,
+    required int hopSize,
+    required int numBands,
+    required int peaksCount,
+    int? minFreq,
+    int? maxFreq,
+    double? power,
+  }) {
+    throw UnimplementedError('analyzeFile() has not been implemented.');
   }
 
   Future<List<String>> listCaptureDevices() {

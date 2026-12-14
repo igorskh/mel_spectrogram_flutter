@@ -296,9 +296,13 @@ class _MelSonogramScrollablePlotState extends State<MelSonogramScrollablePlot> {
                                   SizedBox(
                                     width: plotWidth,
                                     height: plotHeight,
-                                    child: SpectrogramPainterWidget(
-                                      spectrogram: widget.spectrogram,
-                                      colorMap: widget.colorMap,
+                                    // Scrolling and playhead updates only
+                                    // move this layer instead of repainting it.
+                                    child: RepaintBoundary(
+                                      child: SpectrogramPainterWidget(
+                                        spectrogram: widget.spectrogram,
+                                        colorMap: widget.colorMap,
+                                      ),
                                     ),
                                   ),
                                   SizedBox(width: viewportWidth / 2),
@@ -309,16 +313,18 @@ class _MelSonogramScrollablePlotState extends State<MelSonogramScrollablePlot> {
                               SizedBox(
                                 width: contentWidth,
                                 height: axisHeight,
-                                child: CustomPaint(
-                                  painter: TimeAxisPainter(
-                                    leadingPadding: viewportWidth / 2,
-                                    plotWidth: plotWidth,
-                                    totalDuration: totalDuration,
-                                    color:
-                                        widget.timeAxisColor ??
-                                        Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
+                                child: RepaintBoundary(
+                                  child: CustomPaint(
+                                    painter: TimeAxisPainter(
+                                      leadingPadding: viewportWidth / 2,
+                                      plotWidth: plotWidth,
+                                      totalDuration: totalDuration,
+                                      color:
+                                          widget.timeAxisColor ??
+                                          Theme.of(
+                                            context,
+                                          ).colorScheme.onSurface,
+                                    ),
                                   ),
                                 ),
                               ),

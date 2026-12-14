@@ -128,6 +128,38 @@ class MelSpectrogramFlutterPlugin :
                     null
                 )
             }
+        } else if (call.method == "analyzeFile") {
+            val filePath = call.argument<String>("filePath")!!
+            val sampleRate = call.argument<Int>("sampleRate")!!
+            val frameSize = call.argument<Int>("frameSize")!!
+            val hopSize = call.argument<Int>("hopSize")!!
+            val numBands = call.argument<Int>("numBands")!!
+            val minFreq = call.argument<Int>("minFreq") ?: 0
+            val maxFreq = call.argument<Int>("maxFreq") ?: (sampleRate / 2)
+            val power = call.argument<Double>("power") ?: 2.0
+            val peaksCount = call.argument<Int>("peaksCount")!!
+
+            try {
+                val analysis = NativeBridge.analyzeFile(
+                    filePath,
+                    sampleRate,
+                    frameSize,
+                    hopSize,
+                    numBands,
+                    minFreq,
+                    maxFreq,
+                    power.toFloat(),
+                    peaksCount
+                )
+                if (analysis != null) {
+                    // FloatArray crosses the channel as a Float32List.
+                    result.success(mapOf("peaks" to analysis[0], "spectrogram" to analysis[1]))
+                } else {
+                    result.error("DECODE_ERROR", "Failed to decode file: $filePath", null)
+                }
+            } catch (e: Exception) {
+                result.error("DECODE_ERROR", e.message ?: "Unknown decoding error", null)
+            }
         } else if (call.method == "listCaptureDevices") {
             try {
                 val devices = NativeBridge.listCaptureDevices()

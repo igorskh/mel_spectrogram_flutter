@@ -116,6 +116,24 @@ namespace mel_spectrogram
         return filters;
     }
 
+    // ---------- Waveform peaks ----------
+
+    // Largest absolute amplitude within each of (at most) peaks_count slices.
+    std::vector<float> compute_peaks(const std::vector<float> &audio, int peaks_count)
+    {
+        size_t length = audio.size();
+        size_t count = std::min(length, static_cast<size_t>(std::max(peaks_count, 0)));
+        std::vector<float> peaks(count, 0.0f);
+
+        for (size_t i = 0; i < count; ++i)
+        {
+            size_t end = (i + 1) * length / count;
+            for (size_t j = i * length / count; j < end; ++j)
+                peaks[i] = std::max(peaks[i], std::fabs(audio[j]));
+        }
+        return peaks;
+    }
+
     // ---------- Main Mel spectrogram computation using pocketfft ----------
 
     std::vector<std::vector<float>> compute_mel_spectrogram(

@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'audio_analysis.dart';
 import 'mel_spectrogram_flutter_platform_interface.dart';
 
 /// An implementation of [MelSpectrogramFlutterPlatform] that uses method channels.
@@ -31,7 +32,9 @@ class MethodChannelMelSpectrogramFlutter extends MelSpectrogramFlutterPlatform {
     double? power,
   }) async {
     final arguments = {
-      'audioSamples': (Platform.isAndroid) ? Float32List.fromList(audioSamples) : audioSamples,
+      'audioSamples': (Platform.isAndroid)
+          ? Float32List.fromList(audioSamples)
+          : audioSamples,
       'sampleRate': sampleRate,
       'frameSize': frameSize,
       'hopSize': hopSize,
@@ -57,12 +60,14 @@ class MethodChannelMelSpectrogramFlutter extends MelSpectrogramFlutterPlatform {
     int sampleRate = 44100,
   }) async {
     final arguments = {'filePath': filePath, 'targetSampleRate': sampleRate};
-    final result = await methodChannel.invokeMethod<List<dynamic>>(
+    final result = await methodChannel.invokeMethod<Object>(
       'decodeFile',
       arguments,
     );
 
-    return List<double>.from(result ?? []);
+    // Hand the typed list through: copying it would box millions of samples.
+    if (result is Float32List) return result;
+    return List<double>.from(result as List<dynamic>? ?? []);
   }
 
   @override
@@ -95,6 +100,38 @@ class MethodChannelMelSpectrogramFlutter extends MelSpectrogramFlutterPlatform {
     return (result ?? [])
         .map<List<double>>((row) => List<double>.from(row))
         .toList();
+  }
+
+  @override
+  Future<AudioAnalysis> analyzeFile({
+    required String filePath,
+    required int sampleRate,
+    required int frameSize,
+    required int hopSize,
+    required int numBands,
+    required int peaksCount,
+    int? minFreq,
+    int? maxFreq,
+    double? power,
+  }) async {
+    final result = await methodChannel
+        .invokeMapMethod<String, dynamic>('analyzeFile', {
+          'filePath': filePath,
+          'sampleRate': sampleRate,
+          'frameSize': frameSize,
+          'hopSize': hopSize,
+          'numBands': numBands,
+          'peaksCount': peaksCount,
+          'minFreq': minFreq ?? 0,
+          'maxFreq': maxFreq ?? (sampleRate / 2).floor(),
+          'power': power ?? 2.0,
+        });
+
+    return AudioAnalysis.fromFlat(
+      peaks: result!['peaks'] as Float32List,
+      flatSpectrogram: result['spectrogram'] as Float32List,
+      numBands: numBands,
+    );
   }
 
   @override

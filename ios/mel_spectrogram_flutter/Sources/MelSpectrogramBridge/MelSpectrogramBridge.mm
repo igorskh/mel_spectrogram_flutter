@@ -111,16 +111,44 @@ void read_pcm_frames(const char *file_path, std::vector<float> &out_pcm, ma_uint
     return result;
 }
 
-+ (NSArray<NSNumber*>*)decodeFile:(NSString*)filePath
++ (NSData*)decodeFile:(NSString*)filePath
                       sampleRate:(double)sampleRate {
     std::vector<float> pcm_data;
     read_pcm_frames([filePath UTF8String], pcm_data, sampleRate);
 
-    NSMutableArray<NSNumber*> *result = [NSMutableArray arrayWithCapacity:pcm_data.size()];
-    for (float value : pcm_data)    {
-        [result addObject:@(value)];
+    return [NSData dataWithBytes:pcm_data.data() length:pcm_data.size() * sizeof(float)];
+}
+
++ (NSDictionary<NSString*, NSData*>*)analyzeFile:(NSString*)filePath
+                          sampleRate:(double)sampleRate
+                          frameSize:(NSUInteger)frameSize
+                            hopSize:(NSUInteger)hopSize
+                            numBands:(NSUInteger)numBands
+                            minFreq:(double)minFreq
+                            maxFreq:(double)maxFreq
+                            power:(double)power
+                            peaksCount:(NSUInteger)peaksCount {
+
+    std::vector<float> pcm_data;
+    read_pcm_frames([filePath UTF8String], pcm_data, sampleRate);
+    if (pcm_data.empty()) {
+        return nil;
     }
-    return result;
+
+    std::vector<float> peaks = mel_spectrogram::compute_peaks(pcm_data, (int)peaksCount);
+    std::vector<std::vector<float>> mel_spectrogram = mel_spectrogram::compute_mel_spectrogram(
+        pcm_data, sampleRate, frameSize, hopSize, numBands, minFreq, maxFreq, power);
+
+    NSMutableData *spectrogram = [NSMutableData dataWithCapacity:mel_spectrogram.size() * numBands * sizeof(float)];
+    for (const auto &frame : mel_spectrogram)
+    {
+        [spectrogram appendBytes:frame.data() length:frame.size() * sizeof(float)];
+    }
+
+    return @{
+        @"peaks": [NSData dataWithBytes:peaks.data() length:peaks.size() * sizeof(float)],
+        @"spectrogram": spectrogram,
+    };
 }
 
 + (NSArray<NSString*>*)listCaptureDevices {

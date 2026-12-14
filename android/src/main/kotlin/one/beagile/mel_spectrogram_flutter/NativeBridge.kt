@@ -33,5 +33,17 @@ object NativeBridge {
         power: Float = 2.0f
     ): Array<FloatArray>?
 
+    external fun analyzeFile(
+        filePath: String,
+        sampleRate: Int,
+        frameSize: Int,
+        hopSize: Int,
+        numBands: Int,
+        minFreq: Int,
+        maxFreq: Int,
+        power: Float,
+        peaksCount: Int
+    ): Array<FloatArray>?
+
     external fun listCaptureDevices(): Array<String>?
 }

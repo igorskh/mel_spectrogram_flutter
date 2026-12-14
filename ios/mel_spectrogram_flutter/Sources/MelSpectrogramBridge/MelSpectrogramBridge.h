@@ -8,7 +8,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface MelSpectrogramBridge : NSObject
 
-+ (NSArray<NSNumber*>*)decodeFile:(NSString*)filePath
++ (NSData*)decodeFile:(NSString*)filePath
                         sampleRate:(double)sampleRate;
 
 + (NSArray<NSArray<NSNumber*>*>*)computeMelSpectrogram:(const float*)samples
@@ -30,6 +30,18 @@ NS_ASSUME_NONNULL_BEGIN
                             maxFreq:(double)maxFreq
                             power:(double)power;
 
+
+// Decodes the file once and returns "peaks" and "spectrogram" (flattened frame
+// by frame) as packed float32 data, or nil if the file cannot be decoded.
++ (nullable NSDictionary<NSString*, NSData*>*)analyzeFile:(NSString*)filePath
+                            sampleRate:(double)sampleRate
+                            frameSize:(NSUInteger)frameSize
+                            hopSize:(NSUInteger)hopSize
+                            numBands:(NSUInteger)numBands
+                            minFreq:(double)minFreq
+                            maxFreq:(double)maxFreq
+                            power:(double)power
+                            peaksCount:(NSUInteger)peaksCount;
 
 + (NSArray<NSString*>*)listCaptureDevices;
 
