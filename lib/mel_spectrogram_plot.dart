@@ -29,6 +29,12 @@ class MelSpectrogramPlot extends StatefulWidget {
   final List<SonogramAnnotation> annotations;
   final void Function(SonogramAnnotation)? onAnnotationTapped;
 
+  /// Shifts annotation times left by this many seconds, typically
+  /// `frameSize / 2 / sampleRate`. Spectrogram frame `i` starts at `i * hop`
+  /// but is centered `frameSize / 2` later, so without this annotations appear
+  /// shifted to the right.
+  final double annotationTimeOffsetSeconds;
+
   /// Duration of one spectrogram frame in seconds. Needed to place
   /// annotations that have a time range; those are skipped when null.
   final double? frameDurationSeconds;
@@ -50,6 +56,7 @@ class MelSpectrogramPlot extends StatefulWidget {
     this.onPlayheadDragEnd,
     this.annotations = const [],
     this.onAnnotationTapped,
+    this.annotationTimeOffsetSeconds = 0,
     this.frameDurationSeconds,
     this.minFrequencyHz = 0,
     this.maxFrequencyHz = 22050,
@@ -119,6 +126,7 @@ class _MelSpectrogramPlotState extends State<MelSpectrogramPlot> {
       plotWidth: width,
       plotHeight: widget.height,
       totalDuration: _totalDuration,
+      frameOffsetSeconds: widget.annotationTimeOffsetSeconds,
       minFrequencyHz: widget.minFrequencyHz,
       maxFrequencyHz: widget.maxFrequencyHz,
     ).hitTest(_placeableAnnotations, position);
@@ -177,6 +185,7 @@ class _MelSpectrogramPlotState extends State<MelSpectrogramPlot> {
                       painter: SonogramAnnotationsPainter(
                         annotations: _placeableAnnotations,
                         totalDuration: _totalDuration,
+                        frameOffsetSeconds: widget.annotationTimeOffsetSeconds,
                         minFrequencyHz: widget.minFrequencyHz,
                         maxFrequencyHz: widget.maxFrequencyHz,
                       ),

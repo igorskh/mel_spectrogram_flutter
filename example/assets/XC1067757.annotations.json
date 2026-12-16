@@ -1,0 +1,74 @@
+{
+    "set_name": "Annotation set for XC1067757",
+    "set_creator": null,
+    "set_creation_date": "2026-12-16 12:46:32",
+    "set_remarks": "Metadata of the original set is provided for each individual annotation",
+    "annotations": [
+        {
+            "annotation_xc_id": 81928,
+            "xc_nr": "1067757",
+            "scientific_name": "Mareca penelope",
+            "annotator": "Igor Kim",
+            "start_time": 0.9463,
+            "end_time": 1.3828,
+            "frequency_high": 13316,
+            "frequency_low": 0,
+            "sound_type": null,
+            "sex": null,
+            "life_stage": null,
+            "annotation_remarks": "",
+            "original_set_metadata": {
+                "set_name": "Annotation set for 1067757",
+                "set_creator": "",
+                "set_owner": "",
+                "set_license": "CC-BY-NC-4.0",
+                "set_uri": "https://xeno-canto.org/annotation/set/788",
+                "set_creation_date": "2026-12-16 13:45:13"
+            }
+        },
+        {
+            "annotation_xc_id": 81930,
+            "xc_nr": "1067757",
+            "scientific_name": "Corvus corone",
+            "annotator": "Igor Kim",
+            "start_time": 3.1975,
+            "end_time": 3.6652,
+            "frequency_high": 12995,
+            "frequency_low": 0,
+            "sound_type": null,
+            "sex": null,
+            "life_stage": null,
+            "annotation_remarks": "",
+            "original_set_metadata": {
+                "set_name": "Annotation set for 1067757",
+                "set_creator": "",
+                "set_owner": "",
+                "set_license": "CC-BY-NC-4.0",
+                "set_uri": "https://xeno-canto.org/annotation/set/788",
+                "set_creation_date": "2026-12-16 13:45:13"
+            }
+        },
+        {
+            "annotation_xc_id": 81929,
+            "xc_nr": "1067757",
+            "scientific_name": "Mareca penelope",
+            "annotator": "Igor Kim",
+            "start_time": 7.6971,
+            "end_time": 8.0827,
+            "frequency_high": 9528,
+            "frequency_low": 0,
+            "sound_type": null,
+            "sex": null,
+            "life_stage": null,
+            "annotation_remarks": "",
+            "original_set_metadata": {
+                "set_name": "Annotation set for 1067757",
+                "set_creator": "",
+                "set_owner": "",
+                "set_license": "CC-BY-NC-4.0",
+                "set_uri": "https://xeno-canto.org/annotation/set/788",
+                "set_creation_date": "2026-12-16 13:45:13"
+            }
+        }
+    ]
+}
