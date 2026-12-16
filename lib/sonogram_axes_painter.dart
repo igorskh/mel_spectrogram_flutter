@@ -2,7 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-double _hzToMel(double hz) => 2595.0 * log(1.0 + hz / 700.0) / ln10;
+/// Converts a frequency in Hz to the mel scale used by the sonogram bands.
+double hzToMel(double hz) => 2595.0 * log(1.0 + hz / 700.0) / ln10;
 
 /// Picks the first "nice" step from [candidates] that is at least [minStep].
 double _niceStep(double minStep, List<double> candidates) {
@@ -113,8 +114,8 @@ class FrequencyAxisPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final melMin = _hzToMel(minFrequencyHz);
-    final melMax = _hzToMel(maxFrequencyHz);
+    final melMin = hzToMel(minFrequencyHz);
+    final melMax = hzToMel(maxFrequencyHz);
     if (melMax <= melMin || size.height <= 0) return;
 
     final paint = Paint()
@@ -129,7 +130,7 @@ class FrequencyAxisPainter extends CustomPainter {
     double? lastY;
     for (final hz in _candidates) {
       if (hz < minFrequencyHz || hz > maxFrequencyHz) continue;
-      final frac = (_hzToMel(hz) - melMin) / (melMax - melMin);
+      final frac = (hzToMel(hz) - melMin) / (melMax - melMin);
       final y = size.height * (1 - frac);
       if (lastY != null && (lastY - y).abs() < minTickSpacing) continue;
       lastY = y;

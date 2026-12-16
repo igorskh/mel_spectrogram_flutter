@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:mel_spectrogram_flutter/color_map.dart';
 import 'package:mel_spectrogram_flutter/playhead_painter.dart';
+import 'package:mel_spectrogram_flutter/sonogram_annotation.dart';
 import 'package:mel_spectrogram_flutter/sonogram_axes_painter.dart';
 import 'package:mel_spectrogram_flutter/spectrogram_painter_widget.dart';
 
@@ -60,6 +61,13 @@ class MelSonogramScrollablePlot extends StatefulWidget {
   /// theme's `onSurface` color.
   final Color? timeAxisColor;
 
+  /// Regions drawn over the spectrogram. Tapping one calls
+  /// [onAnnotationTapped] instead of [onTapped].
+  final List<SonogramAnnotation> annotations;
+
+  /// Called with the topmost annotation under the tap.
+  final void Function(SonogramAnnotation)? onAnnotationTapped;
+
   /// Height reserved below the spectrogram for time labels when [showAxes].
   static const double timeAxisHeight = 20;
 
@@ -82,6 +90,8 @@ class MelSonogramScrollablePlot extends StatefulWidget {
     this.maxFrequencyHz = 22050,
     this.axisColor = Colors.white70,
     this.timeAxisColor,
+    this.annotations = const [],
+    this.onAnnotationTapped,
   });
 
   @override
@@ -148,11 +158,36 @@ class _MelSonogramScrollablePlotState extends State<MelSonogramScrollablePlot> {
     required Offset localPosition,
     required double viewportWidth,
     required double plotWidth,
+    required double plotHeight,
+    required double totalDuration,
   }) {
     _tapTimer?.cancel();
     _tapTimer = Timer(Duration(milliseconds: widget.tapDebounceMillis), () {
       if (_hasActiveSeekGesture) {
         return;
+      }
+      if (widget.onAnnotationTapped != null && widget.annotations.isNotEmpty) {
+        final scrollOffset = _scrollController.hasClients
+            ? _scrollController.offset
+            : 0.0;
+        final geometry = SonogramAnnotationGeometry(
+          plotWidth: plotWidth,
+          plotHeight: plotHeight,
+          totalDuration: totalDuration,
+          minFrequencyHz: widget.minFrequencyHz,
+          maxFrequencyHz: widget.maxFrequencyHz,
+        );
+        final hit = geometry.hitTest(
+          widget.annotations,
+          Offset(
+            scrollOffset + localPosition.dx - viewportWidth / 2,
+            localPosition.dy,
+          ),
+        );
+        if (hit != null) {
+          widget.onAnnotationTapped!(hit);
+          return;
+        }
       }
       final fraction = _localXToFraction(
         localX: localPosition.dx,
@@ -281,6 +316,8 @@ class _MelSonogramScrollablePlotState extends State<MelSonogramScrollablePlot> {
                         localPosition: details.localPosition,
                         viewportWidth: viewportWidth,
                         plotWidth: plotWidth,
+                        plotHeight: plotHeight,
+                        totalDuration: totalDuration,
                       );
                     },
                     child: SingleChildScrollView(
@@ -302,11 +339,32 @@ class _MelSonogramScrollablePlotState extends State<MelSonogramScrollablePlot> {
                                     height: plotHeight,
                                     // Scrolling and playhead updates only
                                     // move this layer instead of repainting it.
-                                    child: RepaintBoundary(
-                                      child: SpectrogramPainterWidget(
-                                        spectrogram: widget.spectrogram,
-                                        colorMap: widget.colorMap,
-                                      ),
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        RepaintBoundary(
+                                          child: SpectrogramPainterWidget(
+                                            spectrogram: widget.spectrogram,
+                                            colorMap: widget.colorMap,
+                                          ),
+                                        ),
+                                        if (widget.annotations.isNotEmpty)
+                                          RepaintBoundary(
+                                            child: CustomPaint(
+                                              painter:
+                                                  SonogramAnnotationsPainter(
+                                                    annotations:
+                                                        widget.annotations,
+                                                    totalDuration:
+                                                        totalDuration,
+                                                    minFrequencyHz:
+                                                        widget.minFrequencyHz,
+                                                    maxFrequencyHz:
+                                                        widget.maxFrequencyHz,
+                                                  ),
+                                            ),
+                                          ),
+                                      ],
                                     ),
                                   ),
                                   SizedBox(width: viewportWidth / 2),
