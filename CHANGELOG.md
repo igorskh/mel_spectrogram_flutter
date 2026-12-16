@@ -1,3 +1,9 @@
+## 0.0.12
+* Feature: `SonogramAnnotation` regions with optional time and frequency ranges, drawn on `MelSonogramScrollablePlot` and `MelSpectrogramPlot`
+* Feature: `onAnnotationTapped` fires when an annotation is tapped (the tap does not seek)
+* `MelSpectrogramPlot` accepts `frameDurationSeconds`, `minFrequencyHz` and `maxFrequencyHz` for placing annotations
+* Example app shows sample annotations and an alert with the tapped label
+
 ## 0.0.11
 * Bugfix: `computeMelSpectrogram` failed on iOS
 * Bugfix: a pending tap is cancelled when the sonogram is disposed, and repeated taps within `tapDebounceMillis` fire `onTapped` once
