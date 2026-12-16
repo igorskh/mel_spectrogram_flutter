@@ -39,7 +39,14 @@ class SonogramAnnotationGeometry {
   final double minFrequencyHz;
   final double maxFrequencyHz;
 
+  /// Time of the first column's content relative to the plot's left edge,
+  /// typically `frameSize / 2 / sampleRate`. Frames start at `i * hop` but are
+  /// centered `frameSize / 2` later, so annotation times are shifted left by
+  /// this amount to line up with the energy they describe.
+  final double frameOffsetSeconds;
+
   const SonogramAnnotationGeometry({
+    this.frameOffsetSeconds = 0,
     required this.plotWidth,
     required this.plotHeight,
     required this.totalDuration,
@@ -56,8 +63,10 @@ class SonogramAnnotationGeometry {
     if (a.startSeconds != null || a.endSeconds != null) {
       if (totalDuration <= 0) return null;
       final pxPerSec = plotWidth / totalDuration;
-      if (a.startSeconds != null) left = a.startSeconds! * pxPerSec;
-      if (a.endSeconds != null) right = a.endSeconds! * pxPerSec;
+      if (a.startSeconds != null)
+        left = (a.startSeconds! - frameOffsetSeconds) * pxPerSec;
+      if (a.endSeconds != null)
+        right = (a.endSeconds! - frameOffsetSeconds) * pxPerSec;
     }
 
     var top = 0.0;
@@ -105,8 +114,10 @@ class SonogramAnnotationsPainter extends CustomPainter {
   final double totalDuration;
   final double minFrequencyHz;
   final double maxFrequencyHz;
+  final double frameOffsetSeconds;
 
   SonogramAnnotationsPainter({
+    this.frameOffsetSeconds = 0,
     required this.annotations,
     required this.totalDuration,
     required this.minFrequencyHz,
@@ -121,6 +132,7 @@ class SonogramAnnotationsPainter extends CustomPainter {
       totalDuration: totalDuration,
       minFrequencyHz: minFrequencyHz,
       maxFrequencyHz: maxFrequencyHz,
+      frameOffsetSeconds: frameOffsetSeconds,
     );
     for (final a in annotations) {
       final rect = geometry.rectFor(a);
@@ -157,5 +169,6 @@ class SonogramAnnotationsPainter extends CustomPainter {
       old.annotations != annotations ||
       old.totalDuration != totalDuration ||
       old.minFrequencyHz != minFrequencyHz ||
-      old.maxFrequencyHz != maxFrequencyHz;
+      old.maxFrequencyHz != maxFrequencyHz ||
+      old.frameOffsetSeconds != frameOffsetSeconds;
 }

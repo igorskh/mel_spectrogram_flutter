@@ -68,6 +68,12 @@ class MelSonogramScrollablePlot extends StatefulWidget {
   /// Called with the topmost annotation under the tap.
   final void Function(SonogramAnnotation)? onAnnotationTapped;
 
+  /// Shifts annotation times left by this many seconds, typically
+  /// `frameSize / 2 / sampleRate`. Spectrogram frame `i` starts at `i * hop`
+  /// but is centered `frameSize / 2` later, so without this annotations appear
+  /// shifted to the right.
+  final double annotationTimeOffsetSeconds;
+
   /// Height reserved below the spectrogram for time labels when [showAxes].
   static const double timeAxisHeight = 20;
 
@@ -92,6 +98,7 @@ class MelSonogramScrollablePlot extends StatefulWidget {
     this.timeAxisColor,
     this.annotations = const [],
     this.onAnnotationTapped,
+    this.annotationTimeOffsetSeconds = 0,
   });
 
   @override
@@ -174,6 +181,7 @@ class _MelSonogramScrollablePlotState extends State<MelSonogramScrollablePlot> {
           plotWidth: plotWidth,
           plotHeight: plotHeight,
           totalDuration: totalDuration,
+          frameOffsetSeconds: widget.annotationTimeOffsetSeconds,
           minFrequencyHz: widget.minFrequencyHz,
           maxFrequencyHz: widget.maxFrequencyHz,
         );
@@ -351,17 +359,16 @@ class _MelSonogramScrollablePlotState extends State<MelSonogramScrollablePlot> {
                                         if (widget.annotations.isNotEmpty)
                                           RepaintBoundary(
                                             child: CustomPaint(
-                                              painter:
-                                                  SonogramAnnotationsPainter(
-                                                    annotations:
-                                                        widget.annotations,
-                                                    totalDuration:
-                                                        totalDuration,
-                                                    minFrequencyHz:
-                                                        widget.minFrequencyHz,
-                                                    maxFrequencyHz:
-                                                        widget.maxFrequencyHz,
-                                                  ),
+                                              painter: SonogramAnnotationsPainter(
+                                                annotations: widget.annotations,
+                                                totalDuration: totalDuration,
+                                                frameOffsetSeconds: widget
+                                                    .annotationTimeOffsetSeconds,
+                                                minFrequencyHz:
+                                                    widget.minFrequencyHz,
+                                                maxFrequencyHz:
+                                                    widget.maxFrequencyHz,
+                                              ),
                                             ),
                                           ),
                                       ],

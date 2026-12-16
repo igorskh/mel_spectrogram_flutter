@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -68,7 +69,34 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
-  String _assetFilePath = 'assets/test_large_96k.wav';
+  String _assetFilePath = 'assets/XC1067757.mp3';
+  List<SonogramAnnotation> _loadedAnnotations = _annotations;
+
+  /// Loads xeno-canto annotations (`<asset>.annotations.json`) when present,
+  /// otherwise falls back to the sample annotations.
+  Future<List<SonogramAnnotation>> _loadAnnotations() async {
+    final path =
+        '${_assetFilePath.replaceAll(RegExp(r'\.\w+$'), '')}.annotations.json';
+    try {
+      final json = jsonDecode(await rootBundle.loadString(path));
+      return [
+        for (final a in json['annotations'] as List)
+          SonogramAnnotation(
+            label: a['scientific_name'] as String?,
+            startSeconds: (a['start_time'] as num?)?.toDouble(),
+            endSeconds: (a['end_time'] as num?)?.toDouble(),
+            minFrequencyHz: (a['frequency_low'] as num?)?.toDouble(),
+            maxFrequencyHz: (a['frequency_high'] as num?)?.toDouble(),
+            color: a['scientific_name'] == 'Corvus corone'
+                ? Colors.lightBlueAccent
+                : Colors.amber,
+          ),
+      ];
+    } catch (_) {
+      return _annotations;
+    }
+  }
+
   String _error = "";
   List<List<double>>? _spectrogram;
   List<double>? _samples;
@@ -112,7 +140,9 @@ class _MyAppState extends State<MyApp> {
         sampleRate: _sampleRate,
       );
 
+      final annotations = await _loadAnnotations();
       setState(() {
+        _loadedAnnotations = annotations;
         _spectrogram = spec;
         _samples = samples;
       });
@@ -164,7 +194,8 @@ class _MyAppState extends State<MyApp> {
                 frameDurationSeconds: _hopSize / _sampleRate,
                 visibleSeconds: 5,
                 maxFrequencyHz: _sampleRate / 2,
-                annotations: _annotations,
+                annotations: _loadedAnnotations,
+                annotationTimeOffsetSeconds: _frameSize / 2 / _sampleRate,
                 onAnnotationTapped: _showAnnotationAlert,
                 playheadPosition: _playheadPosition,
                 onPlayheadPositionChanged: (pos) {
@@ -246,6 +277,7 @@ class FileSelector extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.options = const <String>[
+      'assets/XC1067757.mp3',
       'assets/test_44k.mp3',
       'assets/test_large_96k.wav',
     ],

@@ -1,3 +1,7 @@
+## 0.0.13
+* Bugfix: annotations were drawn about half a frame too far right. Added `annotationTimeOffsetSeconds` (use `frameSize / 2 / sampleRate`) to `MelSonogramScrollablePlot` and `MelSpectrogramPlot`
+* Example app uses xeno-canto recording XC1067757 (CC BY-NC-SA 4.0) with its annotations
+
 ## 0.0.12
 * Feature: `SonogramAnnotation` regions with optional time and frequency ranges, drawn on `MelSonogramScrollablePlot` and `MelSpectrogramPlot`
 * Feature: `onAnnotationTapped` fires when an annotation is tapped (the tap does not seek)
