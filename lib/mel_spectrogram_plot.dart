@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:mel_spectrogram_flutter/color_map.dart';
 import 'package:mel_spectrogram_flutter/playhead_painter.dart';
+import 'package:mel_spectrogram_flutter/sonogram_annotation.dart';
 import 'package:mel_spectrogram_flutter/spectrogram_painter_widget.dart';
 
 /// Displays a Mel Spectrogram from a 2-D float array.
@@ -23,6 +24,20 @@ class MelSpectrogramPlot extends StatefulWidget {
   final Function()? onPlayheadDragStart;
   final Function()? onPlayheadDragEnd;
 
+  /// Regions drawn over the spectrogram. Tapping one calls
+  /// [onAnnotationTapped] instead of seeking.
+  final List<SonogramAnnotation> annotations;
+  final void Function(SonogramAnnotation)? onAnnotationTapped;
+
+  /// Duration of one spectrogram frame in seconds. Needed to place
+  /// annotations that have a time range; those are skipped when null.
+  final double? frameDurationSeconds;
+
+  /// Frequency range covered by the mel bands, used to place annotations
+  /// that have a frequency range.
+  final double minFrequencyHz;
+  final double maxFrequencyHz;
+
   const MelSpectrogramPlot({
     super.key,
     required this.spectrogram,
@@ -33,6 +48,11 @@ class MelSpectrogramPlot extends StatefulWidget {
     this.onPlayheadPositionChanged,
     this.onPlayheadDragStart,
     this.onPlayheadDragEnd,
+    this.annotations = const [],
+    this.onAnnotationTapped,
+    this.frameDurationSeconds,
+    this.minFrequencyHz = 0,
+    this.maxFrequencyHz = 22050,
   });
 
   @override
@@ -80,6 +100,30 @@ class _MelSpectrogramPlotState extends State<MelSpectrogramPlot> {
     });
   }
 
+  /// Annotations that can be placed given the available frame duration.
+  List<SonogramAnnotation> get _placeableAnnotations =>
+      widget.frameDurationSeconds != null
+      ? widget.annotations
+      : widget.annotations
+            .where((a) => a.startSeconds == null && a.endSeconds == null)
+            .toList();
+
+  double get _totalDuration =>
+      widget.spectrogram.length * (widget.frameDurationSeconds ?? 0);
+
+  SonogramAnnotation? _annotationAt(Offset position, double width) {
+    if (widget.onAnnotationTapped == null || widget.annotations.isEmpty) {
+      return null;
+    }
+    return SonogramAnnotationGeometry(
+      plotWidth: width,
+      plotHeight: widget.height,
+      totalDuration: _totalDuration,
+      minFrequencyHz: widget.minFrequencyHz,
+      maxFrequencyHz: widget.maxFrequencyHz,
+    ).hitTest(_placeableAnnotations, position);
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -90,8 +134,15 @@ class _MelSpectrogramPlotState extends State<MelSpectrogramPlot> {
           behavior: HitTestBehavior.opaque,
           // Handle tapping directly on a position
           onTapDown: (details) {
+            if (_annotationAt(details.localPosition, totalWidth) != null) {
+              return;
+            }
             _onDragUpdate(details.localPosition, totalWidth);
             _onDragEnd();
+          },
+          onTapUp: (details) {
+            final hit = _annotationAt(details.localPosition, totalWidth);
+            if (hit != null) widget.onAnnotationTapped!(hit);
           },
           // Handle dragging
           onHorizontalDragStart: (details) {
@@ -119,6 +170,19 @@ class _MelSpectrogramPlotState extends State<MelSpectrogramPlot> {
                   colorMap: widget.colorMap,
                 ),
               ),
+              if (widget.annotations.isNotEmpty)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: SonogramAnnotationsPainter(
+                        annotations: _placeableAnnotations,
+                        totalDuration: _totalDuration,
+                        minFrequencyHz: widget.minFrequencyHz,
+                        maxFrequencyHz: widget.maxFrequencyHz,
+                      ),
+                    ),
+                  ),
+                ),
               if (_playheadPosition != null)
                 Positioned.fill(
                   child: CustomPaint(

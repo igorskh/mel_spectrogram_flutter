@@ -24,6 +24,49 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   final _plugin = MelSpectrogramFlutter();
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  // Sample annotations: time + frequency box, time-only band, frequency-only band.
+  static const _annotations = <SonogramAnnotation>[
+    SonogramAnnotation(
+      label: 'Box: 1-3 s, 500-4000 Hz',
+      startSeconds: 1,
+      endSeconds: 3,
+      minFrequencyHz: 500,
+      maxFrequencyHz: 4000,
+      color: Colors.amber,
+    ),
+    SonogramAnnotation(
+      label: 'Time only: 5-7 s',
+      startSeconds: 5,
+      endSeconds: 7,
+      color: Colors.lightBlueAccent,
+    ),
+    SonogramAnnotation(
+      label: 'Frequency only: 8-12 kHz',
+      minFrequencyHz: 8000,
+      maxFrequencyHz: 12000,
+      color: Colors.greenAccent,
+    ),
+  ];
+
+  void _showAnnotationAlert(SonogramAnnotation annotation) {
+    final context = _navigatorKey.currentContext;
+    if (context == null) return;
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Annotation'),
+        content: Text(annotation.label ?? 'Unlabeled annotation'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
 
   String _assetFilePath = 'assets/test_large_96k.wav';
   String _error = "";
@@ -95,6 +138,7 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       home: Scaffold(
         appBar: AppBar(title: const Text('Mel Spectrogram Plugin')),
         body: Column(
@@ -120,6 +164,8 @@ class _MyAppState extends State<MyApp> {
                 frameDurationSeconds: _hopSize / _sampleRate,
                 visibleSeconds: 5,
                 maxFrequencyHz: _sampleRate / 2,
+                annotations: _annotations,
+                onAnnotationTapped: _showAnnotationAlert,
                 playheadPosition: _playheadPosition,
                 onPlayheadPositionChanged: (pos) {
                   setState(() {

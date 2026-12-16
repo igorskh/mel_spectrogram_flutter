@@ -2,6 +2,7 @@ import 'audio_analysis.dart';
 import 'mel_spectrogram_flutter_platform_interface.dart';
 
 export 'audio_analysis.dart';
+export 'sonogram_annotation.dart';
 
 class MelSpectrogramFlutter {
   Future<String?> getPlatformVersion() {
